@@ -3,7 +3,6 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { XR, createXRStore } from '@react-three/xr'
 import Scene from './components/Scene'
-import GunControllers from './components/GunControllers'
 import { useState, useEffect } from 'react'
 
 const store = createXRStore()
@@ -70,30 +69,29 @@ function App() {
       >
         {vrStatus}
       </button>
-      {/* Simple HUD controls */}
-      <div style={{position:'fixed', top: 12, left: 12, zIndex: 1000, display:'flex', gap: 8, alignItems:'center', background:'rgba(0,0,0,0.4)', padding:'8px 12px', borderRadius:8, color:'#fff', pointerEvents: vrStatus==='VR Active' ? 'none' : 'auto', opacity: vrStatus==='VR Active' ? 0.25 : 1}}>
-        <label style={{display:'flex', alignItems:'center', gap:6}}>
-          Name:
-          <input
-            value={playerName}
-            onChange={(e)=>setPlayerName(e.target.value)}
-            style={{padding:'6px 8px', borderRadius:6, border:'1px solid #555', background:'#111', color:'#fff'}}
-          />
-        </label>
-        {vrStatus !== 'VR Active' && (
+      {/* Simple HUD controls - hidden completely in VR */}
+      {vrStatus !== 'VR Active' && (
+        <div style={{position:'fixed', top: 12, left: 12, zIndex: 1000, display:'flex', gap: 8, alignItems:'center', background:'rgba(0,0,0,0.4)', padding:'8px 12px', borderRadius:8, color:'#fff'}}>
+          <label style={{display:'flex', alignItems:'center', gap:6}}>
+            Name:
+            <input
+              value={playerName}
+              onChange={(e)=>setPlayerName(e.target.value)}
+              style={{padding:'6px 8px', borderRadius:6, border:'1px solid #555', background:'#111', color:'#fff'}}
+            />
+          </label>
           <button onClick={startGame} disabled={gameActive} style={{padding:'6px 10px', borderRadius:6, border:'none', background: gameActive ? '#666' : '#f39c12', color:'#000', cursor: gameActive ? 'not-allowed' : 'pointer'}}>
             {gameActive ? 'Running…' : 'Start 60s Round'}
           </button>
-        )}
-        <span style={{marginLeft:8}}>Time: {timeLeft}s</span>
-        {finalScore !== null && (
-          <span style={{marginLeft:12}}>Last Score ({playerName}): {finalScore}</span>
-        )}
-      </div>
+          <span style={{marginLeft:8}}>Time: {timeLeft}s</span>
+          {finalScore !== null && (
+            <span style={{marginLeft:12}}>Last Score ({playerName}): {finalScore}</span>
+          )}
+        </div>
+      )}
 
-      <Canvas shadows>
+      <Canvas shadows camera={{ position: [0, 1.6, 4], fov: 60 }}>
         <XR store={store}>
-          <GunControllers />
           <Scene
             playerName={playerName}
             gameActive={gameActive}
