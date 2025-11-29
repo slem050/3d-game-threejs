@@ -10,6 +10,10 @@ const store = createXRStore()
 
 function App() {
   const [vrStatus, setVrStatus] = useState<string>('Ready')
+  const [playerName, setPlayerName] = useState<string>('Player')
+  const [gameActive, setGameActive] = useState<boolean>(false)
+  const [timeLeft, setTimeLeft] = useState<number>(60)
+  const [finalScore, setFinalScore] = useState<number | null>(null)
 
   useEffect(() => {
     // Monitor XR session state
@@ -34,6 +38,17 @@ function App() {
     }
   }
 
+  const startGame = () => {
+    setFinalScore(null)
+    setTimeLeft(60)
+    setGameActive(true)
+  }
+
+  const endGame = (score: number) => {
+    setGameActive(false)
+    setFinalScore(score)
+  }
+
   return (
     <>
       <button 
@@ -55,10 +70,39 @@ function App() {
       >
         {vrStatus}
       </button>
+      {/* Simple HUD controls */}
+      <div style={{position:'fixed', top: 12, left: 12, zIndex: 1000, display:'flex', gap: 8, alignItems:'center', background:'rgba(0,0,0,0.4)', padding:'8px 12px', borderRadius:8, color:'#fff', pointerEvents: vrStatus==='VR Active' ? 'none' : 'auto', opacity: vrStatus==='VR Active' ? 0.25 : 1}}>
+        <label style={{display:'flex', alignItems:'center', gap:6}}>
+          Name:
+          <input
+            value={playerName}
+            onChange={(e)=>setPlayerName(e.target.value)}
+            style={{padding:'6px 8px', borderRadius:6, border:'1px solid #555', background:'#111', color:'#fff'}}
+          />
+        </label>
+        {vrStatus !== 'VR Active' && (
+          <button onClick={startGame} disabled={gameActive} style={{padding:'6px 10px', borderRadius:6, border:'none', background: gameActive ? '#666' : '#f39c12', color:'#000', cursor: gameActive ? 'not-allowed' : 'pointer'}}>
+            {gameActive ? 'Running…' : 'Start 60s Round'}
+          </button>
+        )}
+        <span style={{marginLeft:8}}>Time: {timeLeft}s</span>
+        {finalScore !== null && (
+          <span style={{marginLeft:12}}>Last Score ({playerName}): {finalScore}</span>
+        )}
+      </div>
+
       <Canvas shadows>
         <XR store={store}>
           <GunControllers />
-          <Scene />
+          <Scene
+            playerName={playerName}
+            gameActive={gameActive}
+            timeLeft={timeLeft}
+            setTimeLeft={setTimeLeft}
+            onGameEnd={endGame}
+            startGame={startGame}
+            finalScore={finalScore}
+          />
         </XR>
         <OrbitControls />
       </Canvas>
